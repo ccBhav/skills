@@ -9,6 +9,7 @@ My personal [Claude Code](https://claude.com/claude-code) skills.
 | [`bulletproof`](skills/bulletproof/SKILL.md) | Applies and enforces the Bulletproof six-layer domain architecture (entities, storage, gateway, useCase, transport, setup) with SOLID boundaries. |
 | [`cc-pr-review`](skills/cc-pr-review/SKILL.md) | Reviews a `constructionclock-backend` PR with two independent reviewers plus a comparer, then rewrites the PR description in the team format. |
 | [`lore`](skills/lore/SKILL.md) | Tells the "lore" of a function: its last 5 changes, what it does, and a diagram of its callers. |
+| [`move-dev-to-stage`](skills/move-dev-to-stage/SKILL.md) | Backports a merged `dev` PR and every other `dev` commit for its Jira ticket to `stage`: cherry-picks them one by one onto `stage-<ticket>`, resolves conflicts for stage, verifies, and opens a PR whose body lists the commits and each conflict resolution. |
 | [`pr-description`](skills/pr-description/SKILL.md) | Writes a PR description in the team format, commits with it, and opens a PR into `stage`. |
 | [`prod-deploy`](skills/prod-deploy/SKILL.md) | Runs a `constructionclock-backend` prod deploy: lists what ships for sign-off (never reverts), bumps the version, opens the `stage` → `main` PR, and drafts the release notes and Slack messages. |
 | [`sdk-design-patterns`](skills/sdk-design-patterns/SKILL.md) | Designs or reviews TypeScript/JavaScript/Go client SDKs: ergonomics, typed errors, versioning and deprecation, OpenAPI code generation, testing, and a faker-backed mock package for consumers. |
