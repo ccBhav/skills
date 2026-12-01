@@ -81,21 +81,26 @@ A prod deploy is one PR from `stage` into `main`, titled `Prod Deploy <version>`
 8. **Announce and release.** Pick the release's **emoji pair** (see below), then copy the Slack announcement to the clipboard (macOS), with the pair's *before* emoji on both sides:
 
    ```bash
-   printf '%s' ':egg: Getting ready for *Prod Release* v7.10.0 :egg:' | pbcopy
+   printf '%s' ':egg: Getting ready for **Prod Release** v7.10.0 :egg:' | pbcopy
    ```
 
    Show the message and tell the user it is on their clipboard to paste into Slack. Then tell them to release the changes themselves in the production CodePipeline, `BackendServer-production` (AWS console → CodePipeline, region ca-central-1). Claude does not post to Slack or touch the pipeline. Ask the user to say when the pipeline has finished, then stop and wait.
 
-9. **Announce done.** Once the user says the pipeline finished, copy the done message to the clipboard: the headline with the same pair's *after* emoji on both sides, a blank line, then the release-notes lines from step 7 rewritten for Slack (it does not render `[text](url)` links on paste, so use the plain Jira and PR URLs; drop the `## What's Changed` heading and the deploy-PR line):
+9. **Announce done.** Once the user says the pipeline finished and the GitHub release is published, write the done message as a small HTML page in the session scratchpad (`slack-done-<version>.html`) and `open` it in the browser. Tell the user: click the page, Cmd+A, Cmd+C, paste into Slack. Tickets, owners and PRs then paste as short links, the team's layout:
 
-   ```text
-   :hatched_chick: *Prod Release* v7.10.0 Done :hatched_chick:
-
-   • CCA-8998 - MYOB integration (@ccBhav) https://roofbundle.atlassian.net/browse/CCA-8998 https://github.com/roofbundle/constructionclock-backend/pull/5581 https://github.com/roofbundle/constructionclock-backend/pull/5590
-   • Full Changelog: https://github.com/roofbundle/constructionclock-backend/compare/7.9.0...7.10.0
+   ```html
+   <!doctype html><meta charset="utf-8"><title>Slack done message 7.10.0</title>
+   <body style="font-family:-apple-system,sans-serif;max-width:900px;margin:40px auto">
+   <p>:hatched_chick: <b>Prod Release</b> v7.10.0 Done :hatched_chick:</p>
+   <p>What's Changed</p>
+   <ul><li><a href="https://roofbundle.atlassian.net/browse/CCA-8998">CCA-8998</a> - MYOB integration by <a href="https://github.com/ccBhav">@ccBhav</a> in <a href="https://github.com/roofbundle/constructionclock-backend/pull/5581">#5581</a>, <a href="https://github.com/roofbundle/constructionclock-backend/pull/5590">#5590</a></li></ul>
+   </body>
    ```
 
-   Pipe it to `pbcopy` with a heredoc (`pbcopy <<'EOF' … EOF`), show it, and tell the user it is on their clipboard to paste into Slack.
+   - Headline uses the same pair's *after* emoji on both sides, `Prod Release` in `<b>`.
+   - One `<li>` per shipping ticket from step 7, same order and wording; ticketless PRs drop the Jira link. Leave out the deploy-PR line and the Full Changelog.
+
+   Why a browser page: Slack keeps labelled links only from a browser copy (confirmed 2026-12-01). A plain-text clipboard can't hold them, and HTML/RTF clipboards built with AppKit pasted as plain text. Without a page, the fallback is `pbcopy` plain text with bare URLs (`**text**` is bold there; `*text*` renders italic).
 
 10. **Monitor.** Point the user to CloudWatch Logs Insights (production error + out logs, last hour, newest first) and ask them to watch it for errors after the release:
 
