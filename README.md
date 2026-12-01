@@ -12,6 +12,7 @@ My personal [Claude Code](https://claude.com/claude-code) skills.
 | [`pr-description`](skills/pr-description/SKILL.md) | Writes a PR description in the team format, commits with it, and opens a PR into `stage`. |
 | [`prod-deploy`](skills/prod-deploy/SKILL.md) | Runs a `constructionclock-backend` prod deploy: lists what ships for sign-off (never reverts), bumps the version, opens the `stage` → `main` PR, and drafts the release notes and Slack messages. |
 | [`sdk-design-patterns`](skills/sdk-design-patterns/SKILL.md) | Designs or reviews TypeScript/JavaScript/Go client SDKs: ergonomics, typed errors, versioning and deprecation, OpenAPI code generation, testing, and a faker-backed mock package for consumers. |
+| [`show-me-how`](skills/show-me-how/SKILL.md) | Walks you through a process one step at a time for you to do yourself: short bolded steps, proof (screenshot or copied output) after each, a diagnosis with fix options on failure, and a saved walkthrough you can follow again. |
 | [`summerize-app`](skills/summerize-app/SKILL.md) | Writes a `SUMMARY.md` outlining what an app does, its endpoints, and how its components interact. |
 
 ## Install
