@@ -81,7 +81,7 @@ A prod deploy is one PR from `stage` into `main`, titled `Prod Deploy <version>`
 8. **Announce and release.** Pick the release's **emoji pair** (see below), then copy the Slack announcement to the clipboard (macOS), with the pair's *before* emoji on both sides:
 
    ```bash
-   printf '%s' ':egg: Getting ready for release v7.10.0 :egg:' | pbcopy
+   printf '%s' ':egg: Getting ready for *Prod Release* v7.10.0 :egg:' | pbcopy
    ```
 
    Show the message and tell the user it is on their clipboard to paste into Slack. Then tell them to release the changes themselves in the production CodePipeline, `BackendServer-production` (AWS console → CodePipeline, region ca-central-1). Claude does not post to Slack or touch the pipeline. Ask the user to say when the pipeline has finished, then stop and wait.
@@ -89,13 +89,26 @@ A prod deploy is one PR from `stage` into `main`, titled `Prod Deploy <version>`
 9. **Announce done.** Once the user says the pipeline finished, copy the done message to the clipboard: the headline with the same pair's *after* emoji on both sides, a blank line, then the release-notes lines from step 7 rewritten for Slack (it does not render `[text](url)` links on paste, so use the plain Jira and PR URLs; drop the `## What's Changed` heading and the deploy-PR line):
 
    ```text
-   :hatched_chick: Prod release v7.10.0 Done :hatched_chick:
+   :hatched_chick: *Prod Release* v7.10.0 Done :hatched_chick:
 
    • CCA-8998 - MYOB integration (@ccBhav) https://roofbundle.atlassian.net/browse/CCA-8998 https://github.com/roofbundle/constructionclock-backend/pull/5581 https://github.com/roofbundle/constructionclock-backend/pull/5590
    • Full Changelog: https://github.com/roofbundle/constructionclock-backend/compare/7.9.0...7.10.0
    ```
 
    Pipe it to `pbcopy` with a heredoc (`pbcopy <<'EOF' … EOF`), show it, and tell the user it is on their clipboard to paste into Slack.
+
+10. **Monitor.** Point the user to CloudWatch Logs Insights (production error + out logs, last hour, newest first) and ask them to watch it for errors after the release:
+
+    AWS console → CloudWatch → Logs Insights, region ca-central-1, with this query:
+
+    ```text
+    SOURCE "constructionclock-backend-production-error-log" START=-1h END=0s | SOURCE "constructionclock-backend-production-out-log" |
+    fields @timestamp, @message
+    | sort @timestamp desc
+    | limit 1000
+    ```
+
+    The query reads log groups `constructionclock-backend-production-error-log` and `constructionclock-backend-production-out-log`. The user watches the logs; if they paste errors, help triage them against what shipped.
 
 ## Emoji pairs
 
