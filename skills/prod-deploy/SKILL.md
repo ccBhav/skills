@@ -5,7 +5,7 @@ description: Prod deploy PR for constructionclock-backend — merging `stage` in
 
 # Prod deploy: `stage` → `main`
 
-A prod deploy is one PR from `stage` into `main`, titled `Prod Deploy <version>`. The user picks which features ship; a feature they hold back is reverted on `stage` by its own PR before the deploy PR merges.
+A prod deploy is one PR from `stage` into `main`, titled `Prod Deploy <version>`. Everything on `stage` ships. The user confirms the list; the skill never reverts anything.
 
 ## Steps
 
@@ -18,24 +18,21 @@ A prod deploy is one PR from `stage` into `main`, titled `Prod Deploy <version>`
    - A revert-of-revert row only re-applies older code: follow its title back to the original PR(s) and the revert, and list the whole chain (e.g. CCA-8998: #5581 original, #5586 revert, #5590 re-apply).
    - Drop tickets whose PRs net to zero (added then reverted in the same range). Leave `direct` version-bump commits out of the table.
 
-   Print the table in the console, call out any revert or revert-of-revert, then **ask the user**: "Ship all, or remove any (e.g. `remove CCA-1234`)?" Stop and wait. Done when the user has answered.
+   Print the table in the console, call out any revert or revert-of-revert, then **ask the user**: "Does everything look good to ship?" Stop and wait.
+   - Yes: carry on.
+   - They want to hold a ticket back: stop the deploy. Do not revert it, offer to, or explain how. Holding a ticket back means something earlier in the process went wrong; the user handles it by hand on `stage` and restarts the skill afterwards.
 
-3. **Revert held-back tickets.** Skip if the user said ship all. For each removed ticket, one revert PR into `stage` (precedent: #5586):
-   - `git checkout -b revert-<ticket-lowercase> origin/stage`
-   - Revert that ticket's PRs newest first: `git revert --no-edit -m 1 <sha>` for `merge` rows, `git revert --no-edit <sha>` for `squash` rows. Resolve conflicts, or stop and tell the user if they are not mechanical.
-   - Squash into one commit: `Revert <TICKET> (<description>) before the production deploy`.
-   - The guard hook blocks pushes: ask the user to run `! git push -u origin revert-<ticket-lowercase>`.
-   - `gh pr create --base stage --title "Revert <TICKET> (<description>) before the production deploy"`, body listing the original PRs.
-   - Tell the user the revert PRs must merge into `stage` before the deploy PR; once merged, the deploy PR picks them up.
+3. **Version.** Compare `version` in `package.json` on `origin/main` and `origin/stage`. If equal, propose a **minor** bump and ask with the AskUserQuestion tool: "Bump to `<minor>`. Is this correct?" with these options (fill in the real versions):
+   - **Yes**: minor, `7.9.0` → `7.10.0`
+   - **Major bump**: `7.9.0` → `8.0.0`
+   - **Patch bump**: `7.9.0` → `7.9.1`
+   - **Other** is added by the tool: use the version the user types.
 
-4. **Version.** Compare `version` in `package.json` on `origin/main` and `origin/stage`. If equal, propose a **minor** bump (`7.9.0` → `7.10.0`) and ask: "Bump to `<minor>`. Is this correct?" Stop and wait.
-   - Yes: use the minor version.
-   - No: use a **major** bump instead (`7.9.0` → `8.0.0`).
-   - The user names a specific version: use that.
+   Stop and wait for the answer.
 
    Edit only the `package.json` `"version"` line (`package-lock.json` is stale at 7.1.x; leave it), commit on `stage` as `bump version to <version>` (team convention: straight onto `stage`, no PR), and ask the user to run `! git push origin stage`.
 
-5. **Deploy PR.** `gh pr create --base main --head stage --title "Prod Deploy <version>"`, or `gh pr edit <n>` for an open one. Body:
+4. **Deploy PR.** `gh pr create --base main --head stage --title "Prod Deploy <version>"`, or `gh pr edit <n>` for an open one. Body:
 
    ```markdown
    Prod deploy <version>: merges `stage` into `main`.
@@ -44,18 +41,11 @@ A prod deploy is one PR from `stage` into `main`, titled `Prod Deploy <version>`
    | Ticket | Description | PRs |
    |---|---|---|
    | CCA-9730 | Manager and payroll admin emails | [#5535](…), [#5536](…), [#5537](…), [#5538](…) |
-
-   ## Not shipping
-   | Ticket | Description | Original PR | Revert PR |
-   |---|---|---|---|
-   | CCA-1234 | … | [#5501](…) | [#5599](…) |
    ```
 
-   Include **Not shipping** only when the user removed something. Original PR lists every PR the revert undid.
+5. **Report.** The deploy PR link, version, the shipping table, and that a human now needs to merge the deploy PR. Show the release-notes draft from step 6 so the user can check it before merging.
 
-6. **Report.** The deploy PR link, version, the shipping table, any revert PRs still waiting to merge, and which ones a human now needs to merge (revert PRs first, then the deploy PR). Show the release-notes draft from step 7 so the user can check it before merging.
-
-7. **Release notes (after a human merges the deploy PR).** Confirm the merge with `gh pr view <n> --json state,mergedAt`; if not merged, stop. Then create a **draft** release; the user publishes it:
+6. **Release notes (after a human merges the deploy PR).** Confirm the merge with `gh pr view <n> --json state,mergedAt`; if not merged, stop. Then create a **draft** release; the user publishes it:
 
    ```bash
    gh release create <version> --target main --draft \
@@ -74,11 +64,11 @@ A prod deploy is one PR from `stage` into `main`, titled `Prod Deploy <version>`
    ```
 
    - `by @<login>`: the PR author. A ticketless PR drops the `[CCA-x](…) - ` prefix.
-   - Link the PRs that put the code on `stage` (original and any re-apply); leave out reverts of shipped code and every PR of a held-back ticket.
+   - Link the PRs that put the code on `stage` (original and any re-apply); leave out reverts of shipped code.
    - `<previous>` is the latest release tag (`gh release list --limit 1`).
    - Report the draft release URL and tell the user to publish it.
 
-8. **Announce and release.** Pick the release's **emoji pair** (see below), then copy the Slack announcement to the clipboard (macOS), with the pair's *before* emoji on both sides:
+7. **Announce and release.** Pick the release's **emoji pair** (see below), then copy the Slack announcement to the clipboard (macOS), with the pair's *before* emoji on both sides:
 
    ```bash
    printf '%s' ':egg: Getting ready for **Prod Release** v7.10.0 :egg:' | pbcopy
@@ -86,7 +76,7 @@ A prod deploy is one PR from `stage` into `main`, titled `Prod Deploy <version>`
 
    Show the message and tell the user it is on their clipboard to paste into Slack. Then tell them to release the changes themselves in the production CodePipeline, `BackendServer-production` (AWS console → CodePipeline, region ca-central-1). Claude does not post to Slack or touch the pipeline. Ask the user to say when the pipeline has finished, then stop and wait.
 
-9. **Announce done.** Once the user says the pipeline finished and the GitHub release is published, write the done message as a small HTML page in the session scratchpad (`slack-done-<version>.html`) and `open` it in the browser. Tell the user: click the page, Cmd+A, Cmd+C, paste into Slack. Tickets, owners and PRs then paste as short links, the team's layout:
+8. **Announce done.** Once the user says the pipeline finished and the GitHub release is published, write the done message as a small HTML page in the session scratchpad (`slack-done-<version>.html`) and `open` it in the browser. Tell the user: click the page, Cmd+A, Cmd+C, paste into Slack. Tickets, owners and PRs then paste as short links, the team's layout:
 
    ```html
    <!doctype html><meta charset="utf-8"><title>Slack done message 7.10.0</title>
@@ -98,11 +88,11 @@ A prod deploy is one PR from `stage` into `main`, titled `Prod Deploy <version>`
    ```
 
    - Headline uses the same pair's *after* emoji on both sides, `Prod Release` in `<b>`.
-   - One `<li>` per shipping ticket from step 7, same order and wording; ticketless PRs drop the Jira link. Leave out the deploy-PR line and the Full Changelog.
+   - One `<li>` per shipping ticket from step 6, same order and wording; ticketless PRs drop the Jira link. Leave out the deploy-PR line and the Full Changelog.
 
    Why a browser page: Slack keeps labelled links only from a browser copy (confirmed 2026-12-01). A plain-text clipboard can't hold them, and HTML/RTF clipboards built with AppKit pasted as plain text. Without a page, the fallback is `pbcopy` plain text with bare URLs (`**text**` is bold there; `*text*` renders italic).
 
-10. **Monitor.** Point the user to CloudWatch Logs Insights (production error + out logs, last hour, newest first) and ask them to watch it for errors after the release:
+9. **Monitor.** Point the user to CloudWatch Logs Insights (production error + out logs, last hour, newest first) and ask them to watch it for errors after the release:
 
     AWS console → CloudWatch → Logs Insights, region ca-central-1, with this query:
 
@@ -142,7 +132,7 @@ When adding or removing a pair, change the `% 12` to match the row count.
 
 ## Merging
 
-A human merges every PR in this flow: revert PRs and the deploy PR. Your job ends at an open, described PR. This holds even when the user says "ship it": that means ship all features, then hand the PR back for them to merge.
+A human merges the deploy PR. Your job ends at an open, described PR. This holds even when the user says "ship it": that means the list is approved; hand the PR back for them to merge.
 
 ## Gotchas
 
