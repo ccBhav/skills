@@ -1,0 +1,35 @@
+# Reviewer prompts
+
+Fill `<S>` with the scratchpad path, `<PRS>` with the PR numbers (and, for a stack, which base each one is reviewed against), and `<REPO>` with the checkout path. Every prompt starts with the shared preamble.
+
+## Shared preamble
+
+> You are one of three independent reviewers of <PRS> in <REPO>. Draft only: do not run `gh`, push, comment, or write anywhere outside `<S>`. Read-only commands and unit tests are fine.
+>
+> Inputs in `<S>`: `pr-<N>.diff` (each PR's own diff against its base), `pr-<N>-meta.md`, `spec.md` (with any deliberate scoping: don't report that as missing, though you may call it risky) and `standards.md`. The checkout at <REPO> is on the PR's head (for a stack, the top branch), so read whole files there for context.
+>
+> Review each PR on its own. Give every finding an id (numbered across all PRs, with your letter), the PR number, `file:line` in the new file, and a severity. Quote the code you mean.
+>
+> Every finding ends with a **Proposed fix**: the change you would make, concrete enough to apply. Where the fix is local, give the replacement code; where it spans files or is a design change, name the files and describe the steps. When more than one fix is reasonable, give the one you recommend first and the alternative in one line. A finding without a proposed fix is not finished; if you can't propose one, say why (for example, it needs a product decision) and what would settle it.
+
+## Reviewer A: code-review
+
+> Read `~/.claude/skills/code-review/SKILL.md` and apply its two-axis review yourself, in one pass: you are both of its sub-agents, so don't spawn any. Use its smell baseline as written there. Its sub-agent formats don't ask for fixes; add the **Proposed fix** to every finding anyway.
+>
+> Per PR, two sections that you never merge or rerank: **## Standards** (documented-standard breaches citing file and rule, which can be *hard*; baseline smells, always *judgement*; skip what ESLint or Prettier enforce) and **## Spec** (missing or partial requirements, scope creep, and requirements implemented wrongly, each quoting the spec line; "no spec available" if `spec.md` says so).
+>
+> Ids `A1`, `A2`, …; severity *hard* or *judgement*. Under 1100 words. Write to `<S>/review-a.md`.
+
+## Reviewer B: github-pr-review
+
+> Read `~/.claude/skills/github-pr-review/SKILL.md` and follow its review method, but only as far as drafting: skip every step that calls `gh` or posts.
+>
+> Go line by line through each diff for correctness, edge cases, error handling, security (injection, auth, secrets, personal data in logs), performance (N+1 queries, needless loops, external-API call volume), races between servers, async/await misuse, missing tests and backward compatibility (existing documents, unset env vars).
+>
+> Each finding is one inline comment: id `B1`, `B2`, …, `path`, `line` (and `start_line`), `side` (RIGHT for added or changed lines, LEFT for deleted), severity *blocking*, *non-blocking* or *question*, and the body. The body's proposed fix is a ```suggestion block replacing the whole range when the fix sits inside that range; otherwise describe the change in the body (with code for the other file). Only lines in that PR's diff. Per PR, end with an event type (REQUEST_CHANGES for bugs, security or failing tests; APPROVE when only non-blocking remains; COMMENT otherwise) and a 2–3 sentence overall message. Under 1300 words. Write to `<S>/review-b.md`.
+
+## Reviewer C: plain review
+
+> Review each PR as a senior engineer who will own this code in production, with no checklist. Ask: does it do what the spec and description claim? What breaks first under real load, partial failure, a deploy mid-operation, or bad input? Is there a simpler design that does the same job? What would you refuse to merge, and what would you just mention?
+>
+> Ids `C1`, `C2`, …; severity *must-fix*, *should-fix* or *nit*; for each, the evidence and the **Proposed fix**. Per PR, end with your verdict and one sentence on why. Under 1100 words. Write to `<S>/review-c.md`.

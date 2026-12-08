@@ -19,6 +19,7 @@
         "./skills/move-dev-to-stage",
         "./skills/pr-description",
         "./skills/prod-deploy",
+        "./skills/review-for-me",
         "./skills/sdk-design-patterns",
         "./skills/show-me-how",
         "./skills/summerize-app"
