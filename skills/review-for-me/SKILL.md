@@ -1,12 +1,12 @@
 ---
 name: review-for-me
-description: "Review one GitHub PR, or a stack of them, with three independent reviewers (Matt Pocock's two-axis code-review, a github-pr-review inline pass, and a plain code review), each proposing a fix for every problem it finds; verify and merge their findings and fixes, then post them as GitHub comments or save them as a private artifact."
+description: "Review one GitHub PR, or a stack of them, with three independent reviewers (Matt runs Matt Pocock's two-axis code-review, Gitty a github-pr-review inline pass, Jack a plain code review), each proposing a fix for every problem it finds; verify and merge their findings and fixes, then publish them as a private web artifact, with GitHub comments on request."
 disable-model-invocation: true
 ---
 
-You are the **orchestrator**. Three reviewers work in parallel with no shared context; you pin the inputs, collect their reports, verify every finding against the diff yourself, and hand Bhavek one ranked list. Nothing reaches GitHub, Jira or an artifact without Bhavek's yes in chat.
+You are the **orchestrator**. Three reviewers, Matt, Gitty and Jack, work in parallel with no shared context; you pin the inputs, collect their reports, verify every finding against the diff yourself, and hand Bhavek one ranked list. The findings always go out as a private web artifact, which only Bhavek can see until it's shared; nothing reaches GitHub or Jira without Bhavek's yes in chat.
 
-Reviewers never post anything. They read files and may run read-only commands; only you write outward, and only after a yes.
+Reviewers never post anything. They read files and may run read-only commands; only you write outward: the private artifact on your own, anything else only after a yes.
 
 ## Environment
 
@@ -36,52 +36,57 @@ Done when both files exist and every ticket key found has been fetched or report
 
 ## 3. Launch the three reviewers
 
-Read [`reviewers.md`](reviewers.md) and spawn all three in **one message** (Agent tool, `general-purpose`, `model: "sonnet"`), each with its prompt filled in. Each writes its report to its file in `$S` and returns the same report. Every finding in a report carries a proposed fix.
+Read [`reviewers.md`](reviewers.md) and spawn all three in **one message** (Agent tool, `general-purpose`, `model: "sonnet"`, with `name` and `description` set to the reviewer's name), each with its prompt filled in. Call them by name in everything you write: findings ids carry their initial (`M`, `G`, `J`). Each writes its report to its file in `$S` and returns the same report. Every finding in a report carries a proposed fix.
 
 | Reviewer | Skill it follows | Report |
 |---|---|---|
-| A | `code-review` (Matt Pocock, two axes: Standards and Spec) | `$S/review-a.md` |
-| B | `github-pr-review` (inline comments with suggestions), draft only | `$S/review-b.md` |
-| C | none: a senior engineer's own review | `$S/review-c.md` |
+| Matt | `code-review` (Matt Pocock, two axes: Standards and Spec) | `$S/review-matt.md` |
+| Gitty | `github-pr-review` (inline comments with suggestions), draft only | `$S/review-gitty.md` |
+| Jack | none: a senior engineer's own review | `$S/review-jack.md` |
 
 Done when all three report files exist.
 
 ## 4. Verify and merge
 
-Work through every finding from A, B and C against the diff and, where needed, the whole file in the checkout:
+Work through every finding from Matt, Gitty and Jack against the diff and, where needed, the whole file in the checkout:
 
 - **Verdict** for each: *confirmed* (the code is there and the claim holds), *plausible* (holds under a condition you can name) or *false positive* (say why). Run a unit test when it settles a claim cheaply.
 - **Check the fix** of each confirmed or plausible finding: does it solve the problem without breaking callers, tests or the spec? Mark it *sound*, *needs change* (give the corrected fix) or *wrong* (write your own). A finding that came back without a fix gets one from you, or a note on what decision it needs.
-- **Group** findings that describe the same problem across reviewers (`A3 ↔ B1 ↔ C2`); keep the strongest wording, and pick the best of their fixes (say whose, or that you merged them).
-- **Keep A's axes:** label each A finding Standards or Spec.
+- **Group** findings that describe the same problem across reviewers (`M3 ↔ G1 ↔ J2`); keep the strongest wording, and pick the best of their fixes (say whose, or that you merged them).
+- **Keep Matt's axes:** label each of Matt's findings Standards or Spec.
 - **Blind spots:** add anything clearly wrong that no reviewer caught, only when you are confident.
 - **Rank** within each PR: must-fix (confirmed and blocking: a bug, a security or personal-data issue, a failing test, or an unmet spec "done when"), then should-fix, then nice-to-have. Drop false positives from the ranking.
 - **Verdict per PR:** APPROVE, COMMENT or REQUEST_CHANGES.
 
 Write it to `$S/findings.md`. Done when every reviewer finding has a verdict, every confirmed or plausible finding has a checked fix, and every PR has an event type.
 
-## 5. Present
+## 5. Publish the findings as a web artifact
 
-Lead with one line per PR: number, title, base ← head, ticket link, checks, and its verdict. Then per PR: the must-fix list, the should-fix list, the nice-to-haves (each finding followed by its proposed fix: the code, or the steps when it spans files), and a short "ruled out" list of false positives with the reason. Close with one totals line: findings from A, B and C, how many were shared, how many confirmed, how many must-fix.
+Publish without asking: the page starts private to Bhavek.
 
-Then ask with AskUserQuestion what to do with the findings:
-- **Comment on GitHub**: a pending review per PR with inline comments, then submitted.
-- **Offline artifact**: a private review page, nothing on GitHub.
-- **Both**
-- **Neither**: the findings stay in `$S`.
+1. Call the claude-artifacts `guide` tool with intent `other`, then read its `pages` and `design` topics.
+2. Build one self-contained HTML page from `$S/findings.md`, written to `$S/review.html`:
+   - **Header:** the PR or stack name, the date, and the totals: findings from Matt, Gitty and Jack, how many were shared, how many confirmed, how many must-fix.
+   - **One section per PR:** number and title linked to the PR, base ← head, the ticket linked to Jira, checks, the latest commit SHA, and the verdict (APPROVE, COMMENT or REQUEST_CHANGES) as a badge.
+   - **Findings** under must-fix, should-fix and nice-to-have. Each finding shows its `file:line` linked to the line in the PR (`https://github.com/<owner>/<repo>/pull/<N>/files`), which reviewers raised it by name (`Matt M3 · Gitty G1 · Jack J2`), Matt's axis (Standards or Spec) where it applies, the verdict (confirmed or plausible, with the condition), the quoted code, and the **proposed fix** as a code block, or as steps when it spans files.
+   - **Ruled out:** the false positives, each with its reason, collapsed by default.
+3. Publish with `publish_version` (title `Review: <PR or stack name>`, icon `review`) and save the returned slug and version to `$S/artifact.json`. On a re-run for the same PRs, republish to that slug with the saved version as `base_version` instead of creating a second page.
+4. If the artifacts server isn't connected, keep `$S/review.html` and give its full path instead.
 
-For a PR authored by `ccBhav`, recommend the artifact (or fixing the must-fixes) over commenting on your own PR.
+Done when the page is published (or written) and every confirmed or plausible finding appears on it with its fix.
 
-## 6. Act on the choice
+## 6. Report and offer GitHub comments
+
+In chat, give the artifact link, then one line per PR (number, title, verdict, and must-fix count) and the totals line. Don't repeat the full findings: they're on the page.
+
+Then ask with AskUserQuestion whether to also comment on GitHub: **Comment on GitHub** (a pending review per PR with inline comments, then submitted) or **Artifact only**. For a PR authored by `ccBhav`, recommend Artifact only (or fixing the must-fixes) over commenting on your own PR.
 
 **Comment on GitHub** (per PR, after showing exactly what will post):
 1. Build comments from the confirmed and plausible findings only. Each has `path`, `line` (and `start_line`), `side`, the body, and the checked fix: a ```suggestion block when it replaces lines in the commented range, otherwise the change described in the body. Only lines inside that PR's diff.
 2. Show every file:line, comment body, the event type and the overall message, and get an explicit yes through AskUserQuestion.
-3. Create a **pending** review: `gh api repos/<owner>/<repo>/pulls/<N>/reviews` with `commit_id` = the latest SHA, `-f` for strings, `-F` for line numbers, quoted `'comments[][…]'` params. Then submit it through `…/reviews/<REVIEW_ID>/events` with the event type.
+3. Create a **pending** review: `gh api repos/<owner>/<repo>/pulls/<N>/reviews` with `commit_id` = the latest SHA, `-f` for strings, `-F` for line numbers, quoted `'comments[][…]'` params. Then submit it through `…/reviews/<REVIEW_ID>/events` with the event type, and link the submitted review from the chat reply.
 
-**Offline artifact:** call the claude-artifacts `guide` tool (intent `other`, then the `pages` and `design` topics) and publish one page with `publish_version`: per-PR verdicts, must-fix / should-fix / nice-to-have with each finding's proposed fix, ruled-out findings, and links to the PRs and tickets. It starts private to Bhavek; give the link. If the artifacts server isn't connected, write `$S/review.html` and give its full path.
-
-Done when the chosen outputs exist and Bhavek has the links or paths.
+Done when Bhavek has the artifact link and, if chosen, the submitted reviews.
 
 ## 7. Offer the description rewrite
 
