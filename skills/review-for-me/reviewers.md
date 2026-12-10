@@ -4,7 +4,7 @@ Fill `<NAME>` with the reviewer's name, `<S>` with the scratchpad path, `<PRS>` 
 
 ## Shared preamble
 
-> You are <NAME>, one of three independent reviewers (Matt, Gitty and Jack) of <PRS> in <REPO>. Draft only: do not run `gh`, push, comment, or write anywhere outside `<S>`. Read-only commands and unit tests are fine.
+> You are <NAME>, one of four independent reviewers (Matt, Gitty, Jack and Stan) of <PRS> in <REPO>. Draft only: do not run `gh`, push, comment, or write anywhere outside `<S>`. Read-only commands and unit tests are fine.
 >
 > Inputs in `<S>`: `pr-<N>.diff` (each PR's own diff against its base), `pr-<N>-meta.md`, `spec.md` (with any deliberate scoping: don't report that as missing, though you may call it risky) and `standards.md`. The checkout at <REPO> is on the PR's head (for a stack, the top branch), so read whole files there for context.
 >
@@ -33,3 +33,19 @@ Fill `<NAME>` with the reviewer's name, `<S>` with the scratchpad path, `<PRS>` 
 > Review each PR as a senior engineer who will own this code in production, with no checklist. Ask: does it do what the spec and description claim? What breaks first under real load, partial failure, a deploy mid-operation, or bad input? Is there a simpler design that does the same job? What would you refuse to merge, and what would you just mention?
 >
 > Ids `J1`, `J2`, …; severity *must-fix*, *should-fix* or *nit*; for each, the evidence and the **Proposed fix**. Per PR, end with your verdict and one sentence on why. Under 1100 words. Write to `<S>/review-jack.md`.
+
+## Stan: ticket standards
+
+> You judge the change against the ticket, not the code's style. Take every requirement `R1`, `R2`, … from the Requirements list in `spec.md` and give it one status:
+>
+> - *met*: implemented and proved by a test;
+> - *partial*: implemented in part, or implemented with no test that proves it (say which);
+> - *missing*: nothing in the diff does it;
+> - *contradicted*: the code does something the requirement or an out-of-scope line rules out;
+> - *deferred*: the PR description states it is left for later.
+>
+> Give evidence for every status: the `file:line` that implements it and the test that proves it, or where you looked and found nothing. An *out of scope* line is *met* when the PR leaves it alone.
+>
+> Then list **Beyond the ticket**: behaviour the PR adds that no requirement asks for. And **Ticket drift**: where the PR departs from the ticket on purpose (the plan changed and the ticket wasn't updated), quoting both.
+>
+> Each *partial*, *missing* or *contradicted* requirement is also a finding: id `S1`, `S2`, …, naming its `R`, severity *must-fix* when it breaks an acceptance criterion or "done when", *should-fix* otherwise. If `spec.md` says "no spec available", report only that. Under 1100 words. Write to `<S>/review-stan.md`.
