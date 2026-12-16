@@ -15,6 +15,7 @@
       "skills": [
         "./skills/bulletproof",
         "./skills/cc-pr-review",
+        "./skills/deploy-devops-to-prod",
         "./skills/lore",
         "./skills/move-dev-to-stage",
         "./skills/pr-description",

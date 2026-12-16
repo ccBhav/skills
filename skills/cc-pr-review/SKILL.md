@@ -42,7 +42,7 @@ Save it to `$S/spec.md`, including the ticket key(s) and Jira URL(s).
 Find every file in the local checkout that documents how code should be written: `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, README conventions, `instructions/`, `.claude/`, `eslint.config.cjs`, the Prettier config, and `.github/workflows/*.yml` (to see what tooling already enforces). Copy the relevant contents into `$S/standards.md`.
 
 ### 4. Spawn Reviewer A and Reviewer B in parallel
-Use the Agent tool (general-purpose) and send both calls in **one message**. Tell each one to Read the `$S` files and write its full report to the named output file, and to return the same report. Neither may call GitHub or post anything.
+Use the Agent tool (general-purpose, `model: "sonnet"`) and send both calls in **one message**. The Comparer in step 5 stays on the session's model, since it is the check on both reviewers. Tell each one to Read the `$S` files and write its full report to the named output file, and to return the same report. Neither may call GitHub or post anything.
 
 **Reviewer A: code-review (Standards + Spec).** Prompt:
 > You are running Matt Pocock's two-axis code review on PR #<N>. Read `$S/pr.diff`, `$S/commits.txt`, `$S/pr-meta.md`, `$S/standards.md` and `$S/spec.md`. Keep the two axes in separate sections and never merge or rerank findings across them.
