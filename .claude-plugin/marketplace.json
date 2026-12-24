@@ -19,6 +19,7 @@
         "./skills/lore",
         "./skills/move-dev-to-stage",
         "./skills/pr-description",
+        "./skills/pre-release-plan",
         "./skills/prod-deploy",
         "./skills/review-for-me",
         "./skills/sdk-design-patterns",
