@@ -5,6 +5,7 @@
 - [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) (MIT, per its README): simplicity first, surgical changes, a failing test before a bug fix.
 - [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT, license below): the reuse ladder, root-cause fixes, what is never cut.
 - [The 3 Laws of Writing Readable Code](https://www.youtube.com/watch?v=-AzSRHiV9Cc) by Kantan Coding: nesting, duplication, naming.
+- [Linus's Laws of Writing Readable Code](https://www.youtube.com/watch?v=d6PG6xdoU4c) by Kantan Coding: function complexity, searchable messages, comments.
 
 ---
 

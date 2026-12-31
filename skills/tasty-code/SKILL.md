@@ -62,7 +62,9 @@ Every finding shows its better version; drop any that has none. When the code is
 - Give a condition or block the reader has to decode a function named for what it means, even with one caller.
 - Name things for what they hold or do, in words a new teammate would know.
 - Keep one copy of logic that must change together. Lookalikes with different reasons to change stay apart.
-- Comment the why the code can't show.
+- Judge a function by its complexity, not its length: split tangled logic, leave long flat code (a plain `switch`, a list of steps) whole.
+- Keep the fixed text of a log or error message on one line, so searching the code for it finds it.
+- Comment why, not how: a constraint, a workaround, a surprising choice. When the how needs explaining, make the code clearer.
 
 **Surgical**
 - Edit only the lines the request needs; neighbouring code, names and formatting stay as they are.
