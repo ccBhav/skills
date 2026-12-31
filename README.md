@@ -18,6 +18,7 @@ My personal [Claude Code](https://claude.com/claude-code) skills.
 | [`sdk-design-patterns`](skills/sdk-design-patterns/SKILL.md) | Designs or reviews TypeScript/JavaScript/Go client SDKs: ergonomics, typed errors, versioning and deprecation, OpenAPI code generation, testing, and a faker-backed mock package for consumers. |
 | [`show-me-how`](skills/show-me-how/SKILL.md) | Walks you through a process one step at a time for you to do yourself: short bolded steps, proof (screenshot or copied output) after each, a diagnosis with fix options on failure, and a saved walkthrough you can follow again. |
 | [`summerize-app`](skills/summerize-app/SKILL.md) | Writes a `SUMMARY.md` outlining what an app does, its endpoints, and how its components interact. |
+| [`tasty-code`](skills/tasty-code/SKILL.md) | Writes, reworks or judges code for taste: the least code that fully solves the problem, readable top to bottom, with every changed line tracing to the request. |
 | [`walk-me-through`](skills/walk-me-through/SKILL.md) | Walks you through a GitHub PR as a picture book: the problem it solves, its entry points, the code in the order it runs and why each change is made, one picture per page, published as a private artifact. |
 
 ## Install
